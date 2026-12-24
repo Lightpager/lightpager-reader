@@ -71,7 +71,7 @@ func TestWhatHappensWhenLightpagerDoesNotTakeAMessage(t *testing.T) {
 		says   string
 	}{
 		{"nobody has pasted the line yet", http.StatusConflict, 10, 90, 16 * time.Second, line},
-		{"the token is wrong", http.StatusUnauthorized, 60, 15, 10 * time.Minute, "Get a new command"},
+		{"the token is wrong", http.StatusUnauthorized, 60, 15, 10 * time.Minute, "install it again with a new command"},
 		{"Lightpager has a fault", http.StatusInternalServerError, 60, 40, 5 * time.Minute, "has a fault"},
 		{"it takes no more messages", http.StatusTooManyRequests, 60, 40, 5 * time.Minute, "no more messages"},
 		{"it does not understand the program", http.StatusUnprocessableEntity, 60, 40, 5 * time.Minute, "newest one"},
