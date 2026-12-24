@@ -1,0 +1,37 @@
+# The command on Lightpager's page sets these four.
+#
+# workspace is the name of the workspace at Lightpager that this cluster tells. The program writes it into its log.
+workspace: ""
+# cluster is the name that your alerts use for this cluster.
+cluster: ""
+# address is where this cluster sends to. The token lets it send there, and it opens nothing else.
+address: ""
+token: ""
+
+# tokenSecret is the name of a Secret of your own, in the same namespace, that holds the token under the key token. Leave token empty then.
+tokenSecret: ""
+
+# proxy is the address of a proxy, such as http://proxy.example:3128, for a cluster without another way out. Add its port to the network rule below.
+proxy: ""
+
+image:
+  # registry is where your machines get the image. To use a registry of your own, copy the image there and write its address here.
+  registry: ""
+  repository: lightpager-reader
+  # digest pins the content of the image, so nobody can put another program under the same name. It is the same in every registry.
+  digest: ""
+  # pullSecret is the name of a Secret for a registry that asks for a password.
+  pullSecret: ""
+
+# The network rule lets nobody in. It lets the program out to DNS and to these ports: 443 for Lightpager, and 443 or 6443 for the API server. It works only
+# in a cluster that enforces such rules.
+networkPolicy:
+  enabled: true
+  ports: [443, 6443]
+
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { cpu: 200m, memory: 128Mi }
+
+nodeSelector: { kubernetes.io/os: linux }
+tolerations: []

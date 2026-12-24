@@ -1,0 +1,6 @@
+*
+!go.mod
+!go.sum
+!*.go
+!runs
+**/*_test.go

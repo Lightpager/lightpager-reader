@@ -1,0 +1,128 @@
+# Lightpager's program as one file, for kubectl, Argo CD or Flux. The Helm chart lightpager-reader makes the same.
+#
+# Whoever reads the token can only send to this one connection. If this file goes into Git, keep the Secret out of it and make that one in your own way.
+#
+# When the program runs, run this command and paste what it prints into Lightpager:
+#   kubectl get namespace kube-system -o jsonpath='lightpager:kubernetes:{.metadata.uid}{"\n"}'
+#
+# To take the program away, run kubectl delete -f with this file.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lightpager
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lightpager-reader
+  namespace: lightpager
+  labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+---
+# The program can change nothing, and it can read no secret, no config map, no pod and no log.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lightpager-reader
+  labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+rules:
+  - apiGroups: [apps]
+    resources: [replicasets, statefulsets, daemonsets]
+    verbs: [list, watch]
+  - apiGroups: [batch]
+    resources: [cronjobs, jobs]
+    verbs: [list, watch]
+  # The id of this one namespace tells your cluster from every other one.
+  - apiGroups: [""]
+    resources: [namespaces]
+    resourceNames: [kube-system]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lightpager-reader
+  labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: lightpager-reader
+subjects:
+  - kind: ServiceAccount
+    name: lightpager-reader
+    namespace: lightpager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lightpager-reader
+  namespace: lightpager
+  labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+stringData:
+  token: "{{token}}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lightpager-reader
+  namespace: lightpager
+  labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+spec:
+  replicas: 1
+  # Two programs of one cluster would tell everything twice.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+    spec:
+      serviceAccountName: lightpager-reader
+      automountServiceAccountToken: true
+      enableServiceLinks: false
+      nodeSelector: { kubernetes.io/os: linux }
+      tolerations: []
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: reader
+          image: <image>
+          env:
+            - name: LIGHTPAGER_WORKSPACE
+              value: <workspace>
+            - name: LIGHTPAGER_CLUSTER
+              value: <cluster>
+            - name: LIGHTPAGER_ADDRESS
+              value: <address>
+            - name: LIGHTPAGER_TOKEN_FILE
+              value: /etc/lightpager/token
+          volumeMounts:
+            - { name: token, mountPath: /etc/lightpager, readOnly: true }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+      volumes:
+        - name: token
+          secret: { secretName: lightpager-reader }
+---
+# This rule lets nobody in, and lets the program out to DNS, to Lightpager and to the API server. Your API server may be on another port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lightpager-reader
+  namespace: lightpager
+  labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: lightpager-reader }
+  policyTypes: [Ingress, Egress]
+  egress:
+    - ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }

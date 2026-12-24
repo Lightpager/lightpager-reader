@@ -1,0 +1,53 @@
+# A tag such as v1.0.0 releases the image and the chart. The environment "release" asks a person first, because whoever changes this image could read the
+# environment values in every cluster that installs it.
+name: release
+on:
+  push: { tags: ["v*.*.*"] }
+permissions: {}
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 30
+    permissions:
+      contents: write # the page of the release
+      packages: write # the image and the chart
+      id-token: write # the signature, which names this file and the tag
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      REGISTRY: ghcr.io/lightpager # The registry takes no capital letter, and the organization has one.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: The tag, the program and the chart have one version
+        run: |
+          set -eu
+          grep -qxF "const version = \"${TAG#v}\"" main.go
+          go test ./... # One test compares the program with the chart.
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Sign in to the registry
+        run: |
+          set -eu
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          echo "$GH_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Build the image for both kinds of machines
+        run: |
+          set -eu
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 --tag "$REGISTRY/lightpager-reader:$VERSION" --push --metadata-file image.json .
+          echo "IMAGE=$(jq -er '."containerimage.digest"' image.json)" >> "$GITHUB_ENV"
+      - name: Pin the image in the chart and publish the chart
+        run: |
+          set -eu
+          sed -i -e "s|^  registry: \"\"$|  registry: $REGISTRY|" -e "s|^  digest: \"\"$|  digest: $IMAGE|" chart/values.yaml
+          grep -qxF "  registry: $REGISTRY" chart/values.yaml
+          grep -qxF "  digest: $IMAGE" chart/values.yaml
+          helm package chart
+          helm push "lightpager-reader-$VERSION.tgz" "oci://$REGISTRY/charts" 2>&1 | tee push.txt
+          echo "CHART=$(sed -n 's/^Digest: //p' push.txt | grep '^sha256:')" >> "$GITHUB_ENV"
+      - name: Sign both
+        run: cosign sign --yes "$REGISTRY/lightpager-reader@$IMAGE" "$REGISTRY/chart@$CHART"
+      - name: Write the page of the release
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "Image \`$REGISTRY/lightpager-reader:$VERSION@$IMAGE\`"

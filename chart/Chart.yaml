@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lightpager-reader
+description: Tells Lightpager which versions of your programs run in this cluster, so that an alert can name the commit behind it.
+type: application
+version: 1.0.0
+# The version of the program in the image. It stands in main.go too.
+appVersion: 1.0.0
+kubeVersion: ">=1.21.0-0"
+home: https://lightpager.com

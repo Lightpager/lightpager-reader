@@ -1,0 +1,14 @@
+The workspace {{ .Values.workspace | quote }} at Lightpager will hear which versions run in this cluster.
+The program shows everything that it sends:
+
+  kubectl logs -n {{ .Release.Namespace }} deployment/{{ .Release.Name }}
+
+{{ with lookup "v1" "Namespace" "" "kube-system" -}}
+Paste this line into Lightpager:
+
+lightpager:kubernetes:{{ .metadata.uid }}
+{{- else -}}
+Run this command, and paste what it prints into Lightpager:
+
+kubectl get namespace kube-system -o jsonpath='lightpager:kubernetes:{.metadata.uid}{"\n"}'
+{{- end }}
