@@ -1,5 +1,5 @@
 The workspace {{ .Values.workspace | quote }} at Lightpager will hear which versions run in this cluster.
-The program shows everything that it sends:
+The program writes each message into its log before the message leaves the cluster:
 
   kubectl logs -n {{ .Release.Namespace }} deployment/{{ .Release.Name }}
 

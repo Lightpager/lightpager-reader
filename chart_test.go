@@ -226,6 +226,8 @@ func TestTheProgramMayOnlyListFiveKindsAndReadOneNamespace(t *testing.T) {
 		"the container":  {inside(t, container, "securityContext"), `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}`},
 		"the image":      {inside(t, container, "image"), `"registry.example.test/lightpager-reader:1.0.0@` + digest + `"`},
 		"the token":      {inside(t, pod, "volumes", 0, "secret"), `{"secretName":"lightpager-reader"}`},
+		"the binding":    {inside(t, chart["ClusterRoleBinding"], "roleRef"), `{"apiGroup":"rbac.authorization.k8s.io","kind":"ClusterRole","name":"lightpager-reader"}`},
+		"who has it":     {inside(t, chart["ClusterRoleBinding"], "subjects"), `[{"kind":"ServiceAccount","name":"lightpager-reader","namespace":"lightpager"}]`},
 		"the ways in":    {inside(t, chart["NetworkPolicy"], "spec", "ingress"), `null`},
 		"the directions": {inside(t, chart["NetworkPolicy"], "spec", "policyTypes"), `["Ingress","Egress"]`},
 	} {
@@ -281,6 +283,10 @@ func TestTheChartFitsAClusterWithRulesOfItsOwn(t *testing.T) {
 	}
 	if chart, _, err := helm(t, "", ours(map[string]any{"networkPolicy.enabled": false})); err != nil || chart["NetworkPolicy"] != nil {
 		t.Errorf("without the network rule the chart makes %v, %v", slices.Collect(maps.Keys(chart)), err)
+	}
+	if chart, _, err := helm(t, "", ours(map[string]any{"image.digest": "sha256:of-their-own"})); err != nil ||
+		inside(t, chart["Deployment"], "spec", "template", "spec", "containers", 0, "image") != "registry.example.test/lightpager-reader:1.0.0@sha256:of-their-own" {
+		t.Errorf("the chart does not take the digest of the customer: %v, %v", chart["Deployment"], err)
 	}
 	for name, value := range map[string]string{
 		"cluster": "cluster", "address": "address", "token": "token", "lightpager.com/registry": "image.registry", "lightpager.com/digest": "image.digest",

@@ -35,4 +35,32 @@ jobs:
       - name: Build, sign and publish
         run: ./release.sh "${TAG#v}" ghcr.io/lightpager # The registry takes no capital letter, and the organization has one.
       - name: Write the page of the release
-        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file released.md
+        run: |
+          set -eu
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file released.md
+
+  # The release counts only when somebody who is not signed in can check and load both. A new package is private until its owner opens it, and then this job
+  # has to run once more.
+  customer:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read }
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with: { version: 2026.12.5 }
+      - name: Check both signatures with the command of the README
+        run: |
+          set -eu
+          { echo "version=${TAG#v}"; sed -n '/^for what in /,/^done$/p' README.md; } > check.sh
+          grep -q "cosign verify" check.sh
+          bash -eu check.sh
+      - name: Load the image that the chart names
+        run: |
+          set -eu
+          helm template try oci://ghcr.io/lightpager/charts/lightpager-reader --version "${TAG#v}" --set cluster=try,address=https://example.com,token=try > made.yaml
+          docker pull "$(sed -n 's/^ *image: "\(.*\)"$/\1/p' made.yaml)"

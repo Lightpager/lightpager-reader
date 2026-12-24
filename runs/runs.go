@@ -4,7 +4,8 @@
 //
 // The program in a customer's cluster of Kubernetes fills only a part of it. Of a Report: At, Services, WholeSince, Named and Trouble. Of a Place: Cluster
 // and Namespace. Of a Service: its Key and its Versions. Of a Version: ID, State, Wanted, Since, Ready, Copies, Reason, Images and Said. Of an Image:
-// Container, Ref and Digest. Of a Trouble: Place, Kind and Why. The other fields hold what AWS, Google Cloud and Azure say when Lightpager asks them.
+// Container, Ref and Digest. Of a Trouble: Place, Kind and Why. Connection is what Lightpager fills in, and the
+// other fields hold what AWS, Google Cloud and Azure say when Lightpager asks them.
 package runs
 
 import (
@@ -181,8 +182,8 @@ type Trouble struct {
 
 // Report is what one look at a connection found. A big connection comes in several reports, one after the other.
 type Report struct {
-	// Connection is the id of the cloud connection.
-	Connection string `json:"connection"`
+	// Connection is the id of the cloud connection. Lightpager fills it in for a message that comes from a cluster.
+	Connection string `json:"connection,omitempty"`
 	// At is when the cloud answered.
 	At       time.Time `json:"at"`
 	Services []Service `json:"services,omitempty"`

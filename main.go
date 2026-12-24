@@ -6,7 +6,7 @@
 // set comes with all its labels and annotations, and one of them can hold the applied file with these values. The program keeps the fields that metadata and
 // line name and drops everything else as it reads. What it sends is a runs.Report.
 //
-// Each message stands in its log before it leaves the cluster, all but the token. An answer of Kubernetes never does, because it can hold anything. The program takes no
+// Each message stands in its log before it leaves the cluster, without the token and the address of the connection. An answer of Kubernetes never does, because it can hold anything. The program takes no
 // command: of an answer of Lightpager it reads the number and nothing else, and it never updates itself. So a version of it stays in some cluster for years,
 // and Lightpager has to understand what it sends.
 package main

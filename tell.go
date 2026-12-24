@@ -166,8 +166,8 @@ func advice(status int, id string) string {
 	case 0:
 		return "Lightpager cannot be reached. The program needs a way out on port 443, or the address of your proxy in the value proxy of the chart"
 	case http.StatusUnauthorized:
-		return "Lightpager does not take the token. Somebody has disconnected this cluster, or nobody has pasted its line within a day. " +
-			"Get a new command under Integrations, Kubernetes and run it here, or take the program away with helm uninstall"
+		return "Lightpager does not take the token. The cluster was disconnected, nobody pasted its line within a day, or the token belongs to another cluster. " +
+			"Take the program away, and install it again with a new command from Integrations, Kubernetes"
 	case http.StatusConflict:
 		return "Lightpager waits for the line of this cluster. Paste it under Integrations, Kubernetes: lightpager:kubernetes:" + id
 	case http.StatusRequestEntityTooLarge, http.StatusUnprocessableEntity, http.StatusNotFound:
