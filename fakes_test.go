@@ -259,9 +259,9 @@ func (w *world) says(service string) string {
 type fakeKubernetes struct {
 	t       *testing.T
 	columns map[string][]string
-	rules   []rule
 
 	mu       sync.Mutex
+	rules    []rule
 	moment   int
 	objects  map[string]map[string]object // by list, and by namespace and name
 	changes  []change
@@ -432,6 +432,13 @@ func (k *fakeKubernetes) table(list string, objects []object, next string, withM
 		out.Rows = append(out.Rows, r)
 	}
 	return out
+}
+
+// edit changes the cluster while the program asks it.
+func (k *fakeKubernetes) edit(change func()) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	change()
 }
 
 func (k *fakeKubernetes) allows(verb, group, resource, name string) bool {

@@ -264,7 +264,7 @@ func TestARoleWithoutARightTakesOnlyThatListAway(t *testing.T) {
 		if n := strings.Count(w.logs.String(), "lacks the right"); n != 2 {
 			w.Errorf("the log names the missing rights %d times, want once for each list", n)
 		}
-		w.kubernetes.denied = nil // The refusals are what this test is about.
+		w.kubernetes.edit(func() { w.kubernetes.denied = nil }) // The refusals are what this test is about.
 	})
 }
 
@@ -274,14 +274,14 @@ func TestARightThatWasAwayForAMinuteMakesNoVersionNew(t *testing.T) {
 		w.begin()
 		w.pass(70 * time.Second)
 		allowed := w.kubernetes.rules
-		w.kubernetes.rules = nil
+		w.kubernetes.edit(func() { w.kubernetes.rules = nil })
 		w.pass(time.Minute)
-		w.kubernetes.rules = allowed
+		w.kubernetes.edit(func() { w.kubernetes.rules = allowed })
 		w.pass(time.Minute)
 		if got := w.says("cron_job shop/nightly"); got != "n1 runs 0/0" {
 			w.Errorf("after the right is back the cron job is %s, want no time, because it ran before the program did", got)
 		}
-		w.kubernetes.denied = nil
+		w.kubernetes.edit(func() { w.kubernetes.denied = nil })
 	})
 }
 
