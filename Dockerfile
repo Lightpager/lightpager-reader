@@ -3,11 +3,11 @@ WORKDIR /src
 COPY . .
 ARG TARGETARCH
 # Without a proxy for modules the build fails as soon as the program imports more than the standard library and the package runs.
-RUN GOPROXY=off CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/clusterreader .
+RUN GOPROXY=off CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/lightpager-reader .
 
 # This one program and the certificate authorities that it trusts, and no shell.
 FROM scratch
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=build /out/clusterreader /bin/clusterreader
+COPY --from=build /out/lightpager-reader /bin/lightpager-reader
 USER 10001:10001
-CMD ["/bin/clusterreader"]
+CMD ["/bin/lightpager-reader"]

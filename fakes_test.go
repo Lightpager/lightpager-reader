@@ -290,7 +290,7 @@ type rule struct {
 	Verbs         []string `yaml:"verbs"`
 }
 
-// newFakeKubernetes allows exactly what the page of Lightpager shows to a customer. The chart has the same role, which a test of the page proves.
+// newFakeKubernetes allows exactly what the page of Lightpager shows to a customer. The chart has the same role, which a test of the chart proves.
 func newFakeKubernetes(t *testing.T) *fakeKubernetes {
 	t.Helper()
 	raw, err := os.ReadFile(rights)

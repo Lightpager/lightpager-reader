@@ -1,3 +1,5 @@
+{{- $registry := .Values.image.registry | default (index .Chart.Annotations "lightpager.com/registry") }}
+{{- $digest := .Values.image.digest | default (index .Chart.Annotations "lightpager.com/digest") }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,7 +29,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: reader
-          image: "{{ required "The value image.registry is empty." .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Chart.AppVersion }}@{{ required "The value image.digest is empty." .Values.image.digest }}"
+          image: "{{ required "The value image.registry is empty." $registry }}/{{ .Values.image.repository }}:{{ .Chart.AppVersion }}@{{ required "The value image.digest is empty." $digest }}"
           env:
             - name: LIGHTPAGER_WORKSPACE
               value: {{ .Values.workspace | quote }}

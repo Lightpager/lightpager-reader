@@ -27,6 +27,9 @@ func TestTheProgramTellsEverythingAtTheStartThenEachChangeAndEverythingAgainAfte
 		if whole := first[1].report; len(whole.Services) != 2 || whole.WholeSince.IsZero() || whole.Services[0].Place != (runs.Place{Cluster: "prod-eu", Namespace: "shop"}) {
 			w.Errorf("the second message is %+v, want a whole report with both deployments", whole)
 		}
+		if both := `"cluster_id":"` + clusterUID + `","program":"` + version + `"`; strings.Count(w.logs.String(), both) != len(w.lightpager.sent(0)) {
+			w.Errorf("the log does not hold what stands beside each message: %s", w.logs)
+		}
 		if !strings.Contains(w.logs.String(), first[1].raw) {
 			w.Errorf("the log does not hold the message %s", first[1].raw)
 		}
@@ -285,7 +288,7 @@ func TestARightThatWasAwayForAMinuteMakesNoVersionNew(t *testing.T) {
 	})
 }
 
-// The server fills in the plain file for Argo CD and Flux, and a test there proves that the chart makes the same objects.
+// Lightpager fills in this plain file for Argo CD and Flux, and a test of the chart proves that the chart makes the same objects.
 func TestTheProgramStartsWithTheSettingsOfTheChart(t *testing.T) {
 	raw, err := os.ReadFile("testdata/kubernetes-file.txt")
 	if err != nil {

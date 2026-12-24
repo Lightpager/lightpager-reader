@@ -7,3 +7,7 @@ version: 1.0.0
 appVersion: 1.0.0
 kubeVersion: ">=1.21.0-0"
 home: https://lightpager.com
+annotations:
+  # The release writes here which image belongs to this version of the chart. A value of yours goes first.
+  lightpager.com/registry: ""
+  lightpager.com/digest: ""

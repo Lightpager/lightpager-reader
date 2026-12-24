@@ -1,6 +1,10 @@
 // Package runs says which versions of a customer's services there are, which of them run, and since when. Every cloud delivers the same Report,
 // whether our reader asks the cloud or the customer's own side tells us. It holds names, images, counts and times. No field takes an environment
 // value, a command, a log line or a person, and Decode refuses a message with a field that is not here.
+//
+// The program in a customer's cluster of Kubernetes fills only a part of it. Of a Report: At, Services, WholeSince, Named and Trouble. Of a Place: Cluster
+// and Namespace. Of a Service: its Key and its Versions. Of a Version: ID, State, Wanted, Since, Ready, Copies, Reason, Images and Said. Of an Image:
+// Container, Ref and Digest. Of a Trouble: Place, Kind and Why. The other fields hold what AWS, Google Cloud and Azure say when Lightpager asks them.
 package runs
 
 import (
@@ -215,7 +219,7 @@ const (
 	NothingAllowed Refusal = "nothing_allowed"
 )
 
-// The most that a report holds. A message in our queue has room for 256 KiB.
+// The most that a report holds.
 const (
 	MaxBytes    = 200 << 10
 	MaxServices = 500

@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// set is a replica set. Its numbers are those that the real server gave in the try of 23 December 2026, with 1.36.1 and one deployment of three pods.
+// set is a replica set. Its numbers are those that a real server of Kubernetes 1.36.1 gave for one deployment of three pods.
 type set struct {
 	owner, kind, tag string
 	revision         int

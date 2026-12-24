@@ -15,16 +15,18 @@ tokenSecret: ""
 proxy: ""
 
 image:
-  # registry is where your machines get the image. To use a registry of your own, copy the image there and write its address here.
+  # A released chart knows its image, so leave these empty. registry is for a registry of your own that holds a copy of the image.
   registry: ""
   repository: lightpager-reader
-  # digest pins the content of the image, so nobody can put another program under the same name. It is the same in every registry.
+  # The digest pins the content of the image, so nobody can put another program under the same name. It stays the same in your registry when the copy has
+  # all platforms of the image, as docker buildx imagetools create makes it. A copy by docker pull and docker push has one platform and another digest, which
+  # belongs here then.
   digest: ""
   # pullSecret is the name of a Secret for a registry that asks for a password.
   pullSecret: ""
 
-# The network rule lets nobody in. It lets the program out to DNS and to these ports: 443 for Lightpager, and 443 or 6443 for the API server. It works only
-# in a cluster that enforces such rules.
+# The network rule lets nobody in. It lets the program out to DNS, and to any address on these ports: 443 for Lightpager, and 443 or 6443 for the API server.
+# It works only in a cluster that enforces such rules.
 networkPolicy:
   enabled: true
   ports: [443, 6443]

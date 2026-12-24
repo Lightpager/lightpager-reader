@@ -150,7 +150,8 @@ func (p *program) post(ctx context.Context, id string, report runs.Report) (stat
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Lightpager-Cluster", id)
 	req.Header.Set("X-Lightpager-Program", version)
-	p.log.InfoContext(ctx, "this goes to Lightpager", slog.Any("message", json.RawMessage(body)))
+	p.log.InfoContext(ctx, "this goes to Lightpager, with the token of the connection", slog.String("cluster_id", id), slog.String("program", version),
+		slog.Any("message", json.RawMessage(body)))
 	res, err := p.lightpager.Do(req) //nolint:gosec // The customer's settings name the address.
 	if err != nil {
 		return 0, bare(err)
@@ -165,8 +166,8 @@ func advice(status int, id string) string {
 	case 0:
 		return "Lightpager cannot be reached. The program needs a way out on port 443, or the address of your proxy in the value proxy of the chart"
 	case http.StatusUnauthorized:
-		return "Lightpager does not take the token. Somebody has disconnected this cluster, or the command was not used within a day. " +
-			"Get a new command under Integrations, Kubernetes, or take the program away with helm uninstall"
+		return "Lightpager does not take the token. Somebody has disconnected this cluster, or nobody has pasted its line within a day. " +
+			"Get a new command under Integrations, Kubernetes and run it here, or take the program away with helm uninstall"
 	case http.StatusConflict:
 		return "Lightpager waits for the line of this cluster. Paste it under Integrations, Kubernetes: lightpager:kubernetes:" + id
 	case http.StatusRequestEntityTooLarge, http.StatusUnprocessableEntity, http.StatusNotFound:

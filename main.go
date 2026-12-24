@@ -1,11 +1,12 @@
-// Command clusterreader runs in a customer's cluster of Kubernetes and tells Lightpager which versions of their programs run there. The chart
+// Command lightpager-reader runs in a customer's cluster of Kubernetes and tells Lightpager which versions of their programs run there. The chart
 // lightpager-reader installs it. It imports the standard library and the package runs and nothing else, so that a customer can read all of it.
 //
-// Its role lets it list five kinds of workloads and change nothing. The right to such a list could show environment values. So the program asks for tables,
-// which have a column for images and none for these values, and of an answer that is no table it reads nothing but its kind. It keeps the fields of a table
-// that metadata and line name, and what it sends is a runs.Report.
+// Its role lets it list five kinds of workloads, follow the changes of one, and change nothing. The right to such a list could show environment values. So the
+// program asks for tables, which have a column for images and none for these values, and of an answer that is no table it reads nothing but its kind. A replica
+// set comes with all its labels and annotations, and one of them can hold the applied file with these values. The program keeps the fields that metadata and
+// line name and drops everything else as it reads. What it sends is a runs.Report.
 //
-// Each message stands in its log before it leaves the cluster. An answer of Kubernetes never does, because it can hold anything. The program takes no
+// Each message stands in its log before it leaves the cluster, all but the token. An answer of Kubernetes never does, because it can hold anything. The program takes no
 // command: of an answer of Lightpager it reads the number and nothing else, and it never updates itself. So a version of it stays in some cluster for years,
 // and Lightpager has to understand what it sends.
 package main
@@ -98,7 +99,7 @@ type program struct {
 func main() { os.Exit(start()) }
 
 func start() int {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With(slog.String("component", "clusterreader"))
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With(slog.String("component", "lightpager-reader"))
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	s, err := readSettings(os.Getenv)

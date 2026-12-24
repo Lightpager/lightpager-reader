@@ -13,11 +13,14 @@ metadata:
   labels: { app.kubernetes.io/name: lightpager-reader, app.kubernetes.io/instance: {{ .Release.Name }} }
 rules:
   - apiGroups: [apps]
-    resources: [replicasets, statefulsets, daemonsets]
+    resources: [replicasets]
     verbs: [list, watch]
+  - apiGroups: [apps]
+    resources: [statefulsets, daemonsets]
+    verbs: [list]
   - apiGroups: [batch]
     resources: [cronjobs, jobs]
-    verbs: [list, watch]
+    verbs: [list]
   # The id of this one namespace tells your cluster from every other one.
   - apiGroups: [""]
     resources: [namespaces]
